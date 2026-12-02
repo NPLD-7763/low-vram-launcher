@@ -3,13 +3,37 @@ setlocal EnableExtensions DisableDelayedExpansion
 rem Place this launcher beside the game executable and the VIctory-NVIDIA folder.
 
 set "RunMode=--execute"
-set "LogName=low-vram-launcher.log"
+set "Profile=default"
+if not "%~1"=="" goto ReadOptions
+
+echo 1. Default render target reserve
+echo 2. 2048 MiB render target reserve
+"%SystemRoot%\System32\choice.exe" /C 12 /N /T 5 /D 1 /M "Select a preset (default in 5 seconds): " 2>nul
+if errorlevel 255 goto ProfileReady
+if not errorlevel 1 exit /b 0
+if errorlevel 2 set "Profile=2048"
+goto ProfileReady
+
+:ReadOptions
+if "%~1"=="" goto ProfileReady
 if /i "%~1"=="--check" (
     set "RunMode="
-    set "LogName=low-vram-launcher-check.log"
-    shift /1
+) else if /i "%~1"=="--default" (
+    set "Profile=default"
+) else if /i "%~1"=="--2048" (
+    set "Profile=2048"
+) else goto Usage
+shift /1
+goto ReadOptions
+
+:ProfileReady
+set "LogStem=low-vram-launcher"
+if "%Profile%"=="2048" (
+    set "VICTORY_CARD_ROOM_FOR_TARGETS_MB=2048"
+    set "LogStem=low-vram-launcher-2048"
 )
-if not "%~1"=="" goto Usage
+set "LogName=%LogStem%.log"
+if not defined RunMode set "LogName=%LogStem%-check.log"
 
 for %%I in ("%~dp0.") do set "VICTORY_GAME_DIR=%%~fI"
 set "NvidiaRoot=%~dp0VIctory-NVIDIA"
@@ -105,7 +129,7 @@ set "VICTORY_MENU_FPS=30"
 set "VICTORY_MENU_S_RES=540"
 set "VICTORY_MENU_SERIES_S_APPLY=1"
 set "VICTORY_MENU_PLAY=%~f0"
-set "VICTORY_MENU_ARGS="
+set "VICTORY_MENU_ARGS=--%Profile%"
 
 set "VICTORY_SLOT_EVICT=1"
 set "VICTORY_ALLOCATOR_TRIM=1"
@@ -127,6 +151,8 @@ if not exist "%NvidiaRoot%\Logs\." goto LogsError
 pushd "%NvidiaRoot%" || goto Missing
 echo Starting Low-VRAM Launcher. Log file "%LaunchLog%"
 (
+    echo Render target reserve profile: %Profile%
+    if defined VICTORY_CARD_ROOM_FOR_TARGETS_MB (set VICTORY_CARD_ROOM_FOR_TARGETS_MB) else echo VICTORY_CARD_ROOM_FOR_TARGETS_MB=3072 [runtime default]
     echo Load budgets VICTORY_PRELOAD_JOBS=%VICTORY_PRELOAD_JOBS% VICTORY_TEXSPK_PASS_MS=%VICTORY_TEXSPK_PASS_MS% VICTORY_PARTIAL_WRITTEN=%VICTORY_PARTIAL_WRITTEN%
     echo Low-VRAM preset VICTORY_TEXTURE_MIP_DROP=%VICTORY_TEXTURE_MIP_DROP% VICTORY_HELD_LEVELS=%VICTORY_HELD_LEVELS% VICTORY_LEVELS_ON_DEMAND=%VICTORY_LEVELS_ON_DEMAND% VICTORY_SLOT_EVICT=%VICTORY_SLOT_EVICT% VICTORY_MAX_PRELUDES=%VICTORY_MAX_PRELUDES% VICTORY_CARD_BUFFERS_MB=%VICTORY_CARD_BUFFERS_MB% VICTORY_CARD_WINDOWS_MB=%VICTORY_CARD_WINDOWS_MB% VICTORY_TEXTURE_ROOM_PERCENT=%VICTORY_TEXTURE_ROOM_PERCENT% VICTORY_STAGING_PACK=%VICTORY_STAGING_PACK% VICTORY_DESCRIPTOR_BATCH=%VICTORY_DESCRIPTOR_BATCH% VICTORY_TEXTURE_SHARED_ROOM_PERCENT=%VICTORY_TEXTURE_SHARED_ROOM_PERCENT% VICTORY_COPY_BESIDE=%VICTORY_COPY_BESIDE% VICTORY_STORE_BESIDE=%VICTORY_STORE_BESIDE% VICTORY_MENU_FPS=%VICTORY_MENU_FPS%
     "%RuntimeExe%" run "%GameExe%" --console series-s %RunMode%
@@ -148,5 +174,5 @@ if defined RunMode pause
 exit /b 3
 
 :Usage
-echo Usage: "%~nx0" [--check]
+echo Usage: "%~nx0" [--default or --2048] [--check]
 exit /b 2

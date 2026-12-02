@@ -3,10 +3,10 @@ setlocal EnableExtensions DisableDelayedExpansion
 rem Place this launcher beside the game executable and the VIctory-NVIDIA folder.
 
 set "RunMode=--execute"
-set "LogName=mode-5-2-standalone.log"
+set "LogName=low-vram-launcher.log"
 if /i "%~1"=="--check" (
     set "RunMode="
-    set "LogName=mode-5-2-standalone-check.log"
+    set "LogName=low-vram-launcher-check.log"
     shift /1
 )
 if not "%~1"=="" goto Usage
@@ -28,7 +28,7 @@ if not exist "%GameExe%" (
     goto Missing
 )
 if not exist "%RuntimeExe%" (
-    echo Missing Mode 5-2 runtime "%RuntimeExe%".
+    echo Missing compatible VIctory runtime "%RuntimeExe%".
     goto Missing
 )
 for %%L in (sl.interposer.dll sl.common.dll sl.dlss.dll nvngx_dlss.dll) do (
@@ -38,7 +38,7 @@ for %%L in (sl.interposer.dll sl.common.dll sl.dlss.dll nvngx_dlss.dll) do (
     )
 )
 
-rem The binding-safe build uses v2026.11.28.01 and the local Mode 5-2 preset.
+rem Reference runtime is a binding-safe build based on v2026.11.28.01.
 if not defined VICTORY_PRELOAD_JOBS set "VICTORY_PRELOAD_JOBS=4"
 if not defined VICTORY_TEXSPK_PASS_MS set "VICTORY_TEXSPK_PASS_MS=8"
 if not defined VICTORY_PARTIAL_WRITTEN set "VICTORY_PARTIAL_WRITTEN=1"
@@ -125,10 +125,10 @@ set "VICTORY_STORE_BESIDE=1"
 if not exist "%NvidiaRoot%\Logs\." mkdir "%NvidiaRoot%\Logs"
 if not exist "%NvidiaRoot%\Logs\." goto LogsError
 pushd "%NvidiaRoot%" || goto Missing
-echo Starting Low-VRAM Launcher ^(Mode 5-2, v2026.11.28.01^). Log: "%LaunchLog%"
+echo Starting Low-VRAM Launcher. Log file "%LaunchLog%"
 (
-    echo Mode 5-2 load budgets VICTORY_PRELOAD_JOBS=%VICTORY_PRELOAD_JOBS% VICTORY_TEXSPK_PASS_MS=%VICTORY_TEXSPK_PASS_MS% VICTORY_PARTIAL_WRITTEN=%VICTORY_PARTIAL_WRITTEN%
-    echo Mode 5-2 preset VICTORY_TEXTURE_MIP_DROP=%VICTORY_TEXTURE_MIP_DROP% VICTORY_HELD_LEVELS=%VICTORY_HELD_LEVELS% VICTORY_LEVELS_ON_DEMAND=%VICTORY_LEVELS_ON_DEMAND% VICTORY_SLOT_EVICT=%VICTORY_SLOT_EVICT% VICTORY_MAX_PRELUDES=%VICTORY_MAX_PRELUDES% VICTORY_CARD_BUFFERS_MB=%VICTORY_CARD_BUFFERS_MB% VICTORY_CARD_WINDOWS_MB=%VICTORY_CARD_WINDOWS_MB% VICTORY_TEXTURE_ROOM_PERCENT=%VICTORY_TEXTURE_ROOM_PERCENT% VICTORY_STAGING_PACK=%VICTORY_STAGING_PACK% VICTORY_DESCRIPTOR_BATCH=%VICTORY_DESCRIPTOR_BATCH% VICTORY_TEXTURE_SHARED_ROOM_PERCENT=%VICTORY_TEXTURE_SHARED_ROOM_PERCENT% VICTORY_COPY_BESIDE=%VICTORY_COPY_BESIDE% VICTORY_STORE_BESIDE=%VICTORY_STORE_BESIDE% VICTORY_MENU_FPS=%VICTORY_MENU_FPS%
+    echo Load budgets VICTORY_PRELOAD_JOBS=%VICTORY_PRELOAD_JOBS% VICTORY_TEXSPK_PASS_MS=%VICTORY_TEXSPK_PASS_MS% VICTORY_PARTIAL_WRITTEN=%VICTORY_PARTIAL_WRITTEN%
+    echo Low-VRAM preset VICTORY_TEXTURE_MIP_DROP=%VICTORY_TEXTURE_MIP_DROP% VICTORY_HELD_LEVELS=%VICTORY_HELD_LEVELS% VICTORY_LEVELS_ON_DEMAND=%VICTORY_LEVELS_ON_DEMAND% VICTORY_SLOT_EVICT=%VICTORY_SLOT_EVICT% VICTORY_MAX_PRELUDES=%VICTORY_MAX_PRELUDES% VICTORY_CARD_BUFFERS_MB=%VICTORY_CARD_BUFFERS_MB% VICTORY_CARD_WINDOWS_MB=%VICTORY_CARD_WINDOWS_MB% VICTORY_TEXTURE_ROOM_PERCENT=%VICTORY_TEXTURE_ROOM_PERCENT% VICTORY_STAGING_PACK=%VICTORY_STAGING_PACK% VICTORY_DESCRIPTOR_BATCH=%VICTORY_DESCRIPTOR_BATCH% VICTORY_TEXTURE_SHARED_ROOM_PERCENT=%VICTORY_TEXTURE_SHARED_ROOM_PERCENT% VICTORY_COPY_BESIDE=%VICTORY_COPY_BESIDE% VICTORY_STORE_BESIDE=%VICTORY_STORE_BESIDE% VICTORY_MENU_FPS=%VICTORY_MENU_FPS%
     "%RuntimeExe%" run "%GameExe%" --console series-s %RunMode%
 ) >"%LaunchLog%" 2>&1
 set "LaunchResult=%ERRORLEVEL%"
